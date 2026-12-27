@@ -329,7 +329,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
       </div>
     </div>
     <label class="f" id="chequeBox" hidden style="max-width:320px">N° de chèque <span class="opt">facultatif</span><input type="text" id="numCheque" inputmode="numeric"></label>
-    <div class="note" id="virBox" hidden>Libellé du virement à indiquer : <b id="virLibelle">NOM Prénom</b><br>Les coordonnées bancaires du club (RIB) sont à demander au club : clubcycloyvetot@gmail.com</div>
+    <div class="note" id="virBox" hidden>Libellé du virement à indiquer : <b id="virLibelle">NOM Prénom</b><br><a href="RIB_CCY" download="RIB-Club-Cyclo-Yvetot.pdf"><b>Télécharger le RIB du club (PDF)</b></a></div>
     <p class="hint">Le règlement par chèque ou en espèces se remet à un bénévole du club.</p>
   </section>
 
@@ -816,7 +816,7 @@ function showDone(state){
   $("doneMsg").textContent = msgs[state];
   const steps = [];
   steps.push(CFG.clubEmail ? `Envoyez le PDF par e-mail au club : ${CFG.clubEmail}` : "Transmettez le PDF au club (par e-mail ou sur clé USB, selon ce que vous a indiqué un bénévole).");
-  steps.push(d.paiement === "Virement bancaire" ? `Faites le virement de ${eur(d.calc.total)} sur le compte du club, avec le libellé « ${d.nom} ${d.prenom} ». Si vous n'avez pas le RIB du club, demandez-le par e-mail.` : `Remettez le règlement de ${eur(d.calc.total)} (${d.paiement}) à un bénévole.`);
+  steps.push(d.paiement === "Virement bancaire" ? `Faites le virement de ${eur(d.calc.total)} sur le compte du club, avec le libellé « ${d.nom} ${d.prenom} ». Le RIB du club se télécharge depuis le formulaire, à l'étape « Règlement de la cotisation ».` : `Remettez le règlement de ${eur(d.calc.total)} (${d.paiement}) à un bénévole.`);
   if (isJ) steps.push("Remettez la fiche sanitaire de liaison papier au référent de l'École française de vélo.");
   if (isJ && !d.qs[1]) steps.push("Joignez un certificat médical de moins de 6 mois.");
   $("nextSteps").innerHTML = steps.map(s => `<li>${s.replace(/</g,"&lt;")}</li>`).join("");
