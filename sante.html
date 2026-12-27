@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Questionnaire santé CCY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Une colonne : bandeau bleu du club, choix Jeune/Adulte, questions OUI/NON, verdict en bas. Rien n'est enregistré ni envoyé. */
+:root{
+  --bg:#eef2f8; --surface:#ffffff; --fg:#141d2b; --muted:#566275; --line:#cfd8e6;
+  --accent:#1a4d9c; --accent-fg:#ffffff; --accent-deep:#0f2f63;
+  --yes:#b3261e; --yes-bg:#fbeaea; --no-bg:#e3ecf9; --ok:#1d6b3a; --ok-bg:#e4f3e9; --warn-bg:#fff4d6; --warn:#7a5200;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1522; --surface:#162032; --fg:#e3e9f3; --muted:#9aa7bb; --line:#2a3850;
+  --accent:#6fa3ec; --accent-fg:#0b1426; --accent-deep:#16305c;
+  --yes:#ff8a80; --yes-bg:#3a1f1d; --no-bg:#16294a; --ok:#7ed3a0; --ok-bg:#16301f; --warn-bg:#3a2f12; --warn:#f2cf74; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1522; --surface:#162032; --fg:#e3e9f3; --muted:#9aa7bb; --line:#2a3850;
+  --accent:#6fa3ec; --accent-fg:#0b1426; --accent-deep:#16305c;
+  --yes:#ff8a80; --yes-bg:#3a1f1d; --no-bg:#16294a; --ok:#7ed3a0; --ok-bg:#16301f; --warn-bg:#3a2f12; --warn:#f2cf74; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--accent-deep);color:#fff;border-bottom:4px solid var(--accent)}
+header .wrap{padding-block:26px 22px;display:grid;gap:6px;text-align:center;justify-items:center}
+.eyebrow{font:600 13px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.85;text-wrap:balance}
+h1{font:700 clamp(30px,7vw,42px)/1.05 var(--display);margin:0;text-wrap:balance}
+header p{margin:0;max-width:60ch;opacity:.92}
+main.wrap{padding-block:22px 64px;display:grid;gap:18px}
+.privacy{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{font:700 18px/1.1 var(--display);padding:14px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:56px}
+.tab small{display:block;font:400 13px/1.3 var(--body);color:var(--muted);margin-top:2px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.tab[aria-selected="true"] small{color:var(--accent-fg);opacity:.85}
+section.block{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px}
+h2{font:700 23px/1.15 var(--display);margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--muted);font-size:15px}
+.rule{font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;background:var(--no-bg)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q p{margin:0;font-size:15.5px}
+.q p small{display:block;color:var(--muted);font-size:13.5px}
+.yn{display:flex;gap:6px}
+.yn label{position:relative}
+.yn input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.yn span{display:grid;place-items:center;min-width:56px;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-weight:700;font-size:14px;background:var(--bg)}
+.yn input:checked + span.o{background:var(--yes);border-color:var(--yes);color:#fff}
+.yn input:checked + span.n{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.yn input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.progress{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.verdict{border-radius:10px;padding:16px 18px;display:grid;gap:8px}
+.verdict h3{font:700 22px/1.15 var(--display);margin:0}
+.verdict p,.verdict ul{margin:0}
+.verdict ul{padding-left:20px;display:grid;gap:4px}
+.verdict.wait{background:var(--surface);border:1px dashed var(--line);color:var(--muted)}
+.verdict.ok{background:var(--ok-bg);color:var(--fg);border-left:5px solid var(--ok)}
+.verdict.ok h3{color:var(--ok)}
+.verdict.stop{background:var(--yes-bg);color:var(--fg);border-left:5px solid var(--yes)}
+.verdict.stop h3{color:var(--yes)}
+.verdict.warn{background:var(--warn-bg);color:var(--fg);border-left:5px solid var(--warn)}
+.verdict.warn h3{color:var(--warn)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:700 16px/1 var(--body);padding:13px 18px;border-radius:8px;border:0;background:var(--accent);color:var(--accent-fg);cursor:pointer;min-height:46px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ol.gold{margin:0;padding-left:24px;display:grid;gap:6px;font-size:15px}
+details{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details summary{cursor:pointer;padding:14px 16px;font-weight:700}
+details > div{padding:0 16px 16px}
+footer{color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head><body>
+<header>
+  <div class="wrap">
+    <span class="eyebrow">Club Cyclotouriste d'Yvetot · FFVélo n° 03061</span>
+    <h1>Questionnaire de santé</h1>
+    <p>À remplir avant de cocher l'attestation dans le formulaire d'adhésion.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="privacy"><b>Vos réponses restent sur votre appareil.</b> Rien n'est enregistré ni envoyé au club : ce questionnaire est strictement personnel et couvert par le secret médical. Fermez la page quand vous avez fini.</div>
+
+  <div class="tabs" role="tablist" aria-label="Pour qui ?">
+    <button class="tab" role="tab" id="tab-jeune" aria-controls="p-jeune" aria-selected="true">Un jeune<small>moins de 18 ans</small></button>
+    <button class="tab" role="tab" id="tab-adulte" aria-controls="p-adulte" aria-selected="false">Un adulte<small>18 ans et plus</small></button>
+  </div>
+
+  <!-- ===== JEUNES ===== -->
+  <div id="p-jeune" role="tabpanel" aria-labelledby="tab-jeune" style="display:grid;gap:18px">
+    <section class="block">
+      <h2>Questionnaire relatif à l'état de santé du sportif mineur</h2>
+      <p class="lead">Annexe II-23 (art. A231-3), arrêté du 7 mai 2021.</p>
+      <p class="lead"><i>Avertissement à destination des parents ou de la personne ayant l'autorité parentale : il est préférable que ce questionnaire soit complété par votre enfant, c'est à vous d'estimer à quel âge il est capable de le faire. Il est de votre responsabilité de vous assurer que le questionnaire est correctement complété et de suivre les instructions en fonction des réponses données.</i></p>
+      <p class="rule">Faire du sport : c'est recommandé pour tous. En as-tu parlé avec un médecin ? T'a-t-il examiné(e) pour te conseiller ? Ce questionnaire n'est pas un contrôle. Tu réponds par OUI ou par NON, mais il n'y a pas de bonnes ou de mauvaises réponses. Tu peux regarder ton carnet de santé et demander à tes parents de t'aider.</p>
+    </section>
+    <div id="jeune-questions" style="display:grid;gap:18px"></div>
+    <p class="progress" id="jeune-progress"></p>
+    <div class="verdict wait" id="jeune-verdict" aria-live="polite"></div>
+    <div class="actions">
+      <a class="btn" href="./">Retour au formulaire d'adhésion</a>
+      <button class="btn ghost" type="button" data-reset="jeune">Effacer mes réponses</button>
+    </div>
+  </div>
+
+  <!-- ===== ADULTES ===== -->
+  <div id="p-adulte" role="tabpanel" aria-labelledby="tab-adulte" hidden style="display:grid;gap:18px">
+    <section class="block">
+      <h2>Questionnaire santé FFVélo</h2>
+      <p class="lead">La pratique régulière du cyclotourisme est bonne pour la santé. Cependant, chacun doit adapter sa pratique en fonction de ses pathologies et de ses aptitudes et limitations personnelles.</p>
+      <p class="lead">Ce questionnaire se substitue à l'obligation d'un certificat et a des objectifs d'éducation et de prévention. En cas de doute, l'avis de votre médecin traitant ou médecin spécialiste est indispensable.</p>
+      <p class="lead">En cochant les différentes cases de ce module, vous vous engagez à avoir bien lu, bien compris et pris les dispositions nécessaires au regard des recommandations données.</p>
+    </section>
+    <div id="adulte-questions" style="display:grid;gap:18px"></div>
+    <p class="progress" id="adulte-progress"></p>
+    <div class="verdict wait" id="adulte-verdict" aria-live="polite"></div>
+    <details>
+      <summary>Les 10 règles d'or pour bien pratiquer le vélo</summary>
+      <div>
+        <ol class="gold">
+          <li>Je signale à mon médecin toute douleur dans la poitrine ou essoufflement anormal survenant à l'effort*.</li>
+          <li>Je signale à mon médecin toute palpitation cardiaque survenant à l'effort ou juste après l'effort*.</li>
+          <li>Je signale à mon médecin tout malaise survenant à l'effort ou juste après l'effort*.</li>
+          <li>Je respecte toujours un échauffement et une récupération de 10 mn lors de mes activités sportives.</li>
+          <li>Je bois 3 à 4 gorgées d'eau toutes les 30 mn d'exercice à l'entraînement.</li>
+          <li>J'évite les activités intenses par des températures extérieures &lt; -5 °C ou &gt; +30 °C et lors des pics de pollution.</li>
+          <li>Je ne fume pas, en tout cas jamais dans les 2 heures qui précèdent ou suivent ma pratique sportive.</li>
+          <li>Je ne consomme jamais de substance dopante et j'évite l'automédication en général.</li>
+          <li>Je ne fais pas de sport intense si j'ai de la fièvre, ni dans les 8 jours qui suivent un épisode grippal (fièvre + courbatures).</li>
+          <li>Je pratique un bilan médical avant de reprendre une activité sportive intense si j'ai plus de 35 ans pour les hommes et plus de 45 ans pour les femmes.</li>
+        </ol>
+        <p class="lead" style="margin-top:8px">* Quels que soient mon âge, mes niveaux d'entraînement et de performance, ou les résultats d'un précédent bilan cardiologique.</p>
+        <p class="lead" style="margin-top:8px">Recommandations pour une bonne pratique du vélo (troubles musculo-squelettiques, conseils nutrition, prévention antidopage) : document disponible sur l'Intranet FFVélo, dans la Gestion documentaire.</p>
+      </div>
+    </details>
+    <div class="actions">
+      <a class="btn" href="./">Retour au formulaire d'adhésion</a>
+      <button class="btn ghost" type="button" data-reset="adulte">Effacer mes réponses</button>
+    </div>
+  </div>
+
+  <footer>Club Cyclotouriste d'Yvetot · Questionnaire à conserver par l'adhérent, à ne pas joindre au dossier.</footer>
+</main>
+
+<script>
+const JEUNE = [
+  { titre: "Depuis l'année dernière", qs: [
+    "Es-tu allé(e) à l'hôpital pendant toute une journée ou plusieurs jours ?",
+    "As-tu été opéré(e) ?",
+    "As-tu beaucoup plus grandi que les autres années ?",
+    "As-tu beaucoup maigri ou grossi ?",
+    "As-tu eu la tête qui tourne pendant un effort ?",
+    "As-tu perdu connaissance ou es-tu tombé sans te souvenir de ce qui s'était passé ?",
+    "As-tu reçu un ou plusieurs chocs violents qui t'ont obligé à interrompre un moment une séance de sport ?",
+    "As-tu eu beaucoup de mal à respirer pendant un effort par rapport à d'habitude ?",
+    "As-tu eu beaucoup de mal à respirer après un effort ?",
+    "As-tu eu mal dans la poitrine ou des palpitations (le cœur qui bat très vite) ?",
+    "As-tu commencé à prendre un nouveau médicament tous les jours et pour longtemps ?",
+    "As-tu arrêté le sport à cause d'un problème de santé pendant un mois ou plus ?" ]},
+  { titre: "Depuis un certain temps (plus de 2 semaines)", qs: [
+    "Te sens-tu très fatigué(e) ?",
+    "As-tu du mal à t'endormir ou te réveilles-tu souvent dans la nuit ?",
+    "Sens-tu que tu as moins faim ? que tu manges moins ?",
+    "Te sens-tu triste ou inquiet ?",
+    "Pleures-tu plus souvent ?",
+    "Ressens-tu une douleur ou un manque de force à cause d'une blessure que tu t'es faite cette année ?" ]},
+  { titre: "Aujourd'hui", qs: [
+    "Penses-tu quelquefois à arrêter de faire du sport ou à changer de sport ?",
+    "Penses-tu avoir besoin de voir ton médecin pour continuer le sport ?",
+    "Souhaites-tu signaler quelque chose de plus concernant ta santé ?" ]},
+  { titre: "Questions à faire remplir par tes parents", qs: [
+    "Quelqu'un dans votre famille proche a-t-il eu une maladie grave du cœur ou du cerveau, ou est-il décédé subitement avant l'âge de 50 ans ?",
+    "Êtes-vous inquiet pour son poids ? Trouvez-vous qu'il se nourrit trop ou pas assez ?",
+    ["Avez-vous manqué l'examen de santé prévu à l'âge de votre enfant chez le médecin ?", "Cet examen médical est prévu à l'âge de 2 ans, 3 ans, 4 ans, 5 ans, entre 8 et 9 ans, entre 11 et 13 ans et entre 15 et 16 ans."] ]}
+];
+const ADULTE = [
+  { titre: "1. Les symptômes, au cours des 12 derniers mois", niveau: 1, avis: "il est indispensable de consulter un médecin avant reprise de l'entraînement ou cyclosportive.",
+    consigne: "Si réponse positive à une des questions suivantes, il est indispensable de consulter un médecin avant reprise de l'entraînement ou cyclosportive.", qs: [
+    "Avez-vous ressenti une douleur dans la poitrine à l'effort ?",
+    ["Avez-vous ressenti des palpitations ?", "Les palpitations sont une perception inhabituelle des battements cardiaques irréguliers et/ou rapides de durée brève ou plus ou moins prolongée."],
+    "Avez-vous déjà ressenti un malaise durant un effort ?",
+    "Avez-vous déjà eu une perte de connaissance brutale, au repos ou à l'effort ?",
+    "Avez-vous déjà ressenti un essoufflement inhabituel à l'effort ?" ]},
+  { titre: "2. Les facteurs de risques cardiologiques", niveau: 2, avis: "il est nécessaire d'avoir pris avis auprès d'un médecin sur une contre-indication ou sur un bilan préalable à la pratique intensive.",
+    consigne: "Si réponse positive à une des questions suivantes, il est nécessaire d'avoir pris avis auprès d'un médecin sur une contre-indication ou sur un bilan préalable à la pratique intensive.", qs: [
+    "Avez-vous repris une activité physique intensive sans réaliser un bilan médical après 45 ans (femme) ou 35 ans (homme) pour évaluer votre risque cardiovasculaire ?",
+    ["Avez-vous au moins deux de ces facteurs de risque cardiovasculaire ?", "Plus de 50 ans, tabagisme, diabète, cholestérol, hypertension artérielle."],
+    ["Êtes-vous suivi pour une pathologie chronique ?", "Toute pathologie peut présenter un risque soit par nature, soit par les effets secondaires de ses traitements."],
+    "Poursuivez-vous la pratique de cyclosportive et/ou l'activité physique intensive après 60 ans ?",
+    "Un membre de votre famille (parents, frère, sœur, enfants) est-il décédé subitement d'une cause cardiaque ou inexpliquée ?",
+    "Un membre de votre famille (parents, frère, sœur, enfants) a-t-il présenté une maladie cardiaque avant 35 ans ?",
+    ["Vous n'avez jamais réalisé d'électrocardiogramme (ECG) ?", "Nous recommandons de réaliser au moins un ECG dans la vie."] ]},
+  { titre: "3. Les problématiques liées au sport, au cours des 12 derniers mois", niveau: 3, avis: "il est recommandé de prendre conseil auprès d'un médecin sur une contre-indication temporaire éventuelle.",
+    consigne: "Si réponse positive à une des questions suivantes, il est recommandé de prendre conseil auprès d'un médecin sur une contre-indication temporaire éventuelle.", qs: [
+    "Avez-vous expérimenté une baisse inexpliquée de performance ?",
+    "Avez-vous arrêté le sport plus de 30 jours pour raisons de santé ?",
+    "Avez-vous débuté un traitement médical de longue durée (hors contraception et désensibilisation aux allergies) ?",
+    "Avez-vous été anorexique ? Ou pensez-vous ou vous a-t-on déjà dit que vous aviez des problèmes avec la nourriture ?",
+    "Pour les féminines : vos règles ont-elles disparu depuis plus de trois mois ?",
+    "Avez-vous eu un traumatisme crânien ?",
+    "Pensez-vous avoir besoin d'un avis médical pour poursuivre votre pratique sportive ?" ]}
+];
+
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function build(key, data){
+  const box = document.getElementById(key + "-questions");
+  let n = 0;
+  data.forEach((sec, si) => {
+    const s = document.createElement("section"); s.className = "block";
+    let html = "<h2>" + esc(sec.titre) + "</h2>";
+    if (sec.consigne) html += '<p class="rule">' + esc(sec.consigne) + "</p>";
+    sec.qs.forEach(q => {
+      const txt = Array.isArray(q) ? q[0] : q, note = Array.isArray(q) ? q[1] : "";
+      const id = key + "-" + (n++);
+      html += '<div class="q" data-sec="' + si + '"><p>' + esc(txt) + (note ? "<small>" + esc(note) + "</small>" : "") + "</p>"
+        + '<div class="yn" role="radiogroup" aria-label="' + esc(txt) + '">'
+        + '<label><input type="radio" name="' + id + '" value="oui" id="' + id + '-o"><span class="o">OUI</span></label>'
+        + '<label><input type="radio" name="' + id + '" value="non" id="' + id + '-n"><span class="n">NON</span></label>'
+        + "</div></div>";
+    });
+    s.innerHTML = html; box.appendChild(s);
+  });
+  box.addEventListener("change", () => verdict(key, data));
+  verdict(key, data);
+}
+function answers(key){
+  return Array.from(document.querySelectorAll("#" + key + "-questions .q")).map(q => {
+    const c = q.querySelector("input:checked");
+    return { sec: +q.dataset.sec, val: c ? c.value : null };
+  });
+}
+function setV(v, cls, html){ v.className = "verdict " + cls; v.innerHTML = html; }
+function verdict(key, data){
+  const a = answers(key), done = a.filter(x => x.val).length, total = a.length;
+  document.getElementById(key + "-progress").textContent = done + (done > 1 ? " réponses" : " réponse") + " sur " + total;
+  const v = document.getElementById(key + "-verdict");
+  const oui = a.filter(x => x.val === "oui");
+  if (key === "jeune") {
+    if (oui.length) {
+      setV(v, "stop", "<h3>Au moins une réponse OUI : rendez-vous chez le médecin</h3>"
+        + "<p>Si tu as répondu OUI à une ou plusieurs questions, tu dois consulter un médecin pour qu'il t'examine et voie avec toi quel sport te convient. Au moment de la visite, donne-lui ce questionnaire rempli.</p>"
+        + "<ul><li>Pour l'inscription, il faut joindre un <b>certificat médical de moins de 6 mois</b> attestant l'absence de contre-indication au cyclotourisme.</li>"
+        + "<li>Dans le formulaire d'adhésion, à l'étape « Questionnaire de santé », <b>ne cochez pas</b> la case « avoir répondu par la négative à toutes les rubriques ».</li></ul>");
+    } else if (done === total) {
+      setV(v, "ok", "<h3>Toutes les réponses sont NON : pas de certificat médical</h3>"
+        + "<p>Retournez au formulaire d'adhésion et cochez les <b>trois cases</b> de l'étape « Questionnaire de santé ». Ce questionnaire est à conserver, ne le joignez pas au dossier.</p>");
+    } else {
+      setV(v, "wait", "<p>Répondez à toutes les questions pour savoir si un certificat médical est nécessaire.</p>");
+    }
+  } else {
+    const secs = Array.from(new Set(oui.map(x => x.sec))).sort();
+    if (secs.length) {
+      const items = secs.map(s => "<li><b>" + esc(data[s].titre) + "</b> : " + esc(data[s].avis) + "</li>").join("");
+      setV(v, secs[0] === 0 ? "stop" : "warn", "<h3>" + (secs[0] === 0 ? "Consultez un médecin avant de reprendre" : "Prenez l'avis d'un médecin") + "</h3>"
+        + "<ul>" + items + "</ul>"
+        + "<p>Dans le formulaire d'adhésion, cochez l'attestation seulement une fois que vous avez pris, ou que vous prendrez, ces dispositions. Aucun certificat médical n'est à joindre au dossier.</p>");
+    } else if (done === total) {
+      setV(v, "ok", "<h3>Aucune réponse OUI</h3>"
+        + "<p>Retournez au formulaire d'adhésion et cochez l'attestation de l'étape « Questionnaire de santé ». Pensez à relire les 10 règles d'or ci-dessous.</p>");
+    } else {
+      setV(v, "wait", "<p>Répondez à toutes les questions pour voir les recommandations qui vous concernent.</p>");
+    }
+  }
+}
+build("jeune", JEUNE); build("adulte", ADULTE);
+
+function show(key){
+  ["jeune","adulte"].forEach(k => {
+    document.getElementById("tab-" + k).setAttribute("aria-selected", k === key);
+    document.getElementById("p-" + k).hidden = k !== key;
+  });
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  const k = t.id.replace("tab-",""); show(k); try { history.replaceState(null, "", "#" + k); } catch(e) {}
+}));
+document.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.reset; document.querySelectorAll("#" + k + "-questions input").forEach(i => i.checked = false);
+  verdict(k, k === "jeune" ? JEUNE : ADULTE); window.scrollTo(0, 0);
+}));
+show(location.hash === "#adulte" ? "adulte" : "jeune");
+</script>
+</body></html>
