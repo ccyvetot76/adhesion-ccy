@@ -227,7 +227,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
       <span class="lbl">Options d'assurance complémentaires <span class="hint" style="display:inline">(facultatif)</span></span>
       <label class="check"><input type="checkbox" id="optIJ"><span>Indemnité journalière forfaitaire</span></label>
       <label class="check"><input type="checkbox" id="optDeces"><span>Complément décès / invalidité</span></label>
-      <p class="hint">Sans case cochée, aucune option complémentaire n'est retenue. Le tarif des options n'est pas inclus dans le total ci-dessous.</p>
+      <p class="hint">Sans case cochée, aucune option complémentaire n'est retenue. Les options ne sont pas comptées dans le total ci-dessous : indemnité journalière 30 €, complément décès/invalidité 25 € ou 50 € (voir la notice), à souscrire en ligne dans l'espace licencié.</p>
     </div>
     <label class="check"><input type="checkbox" id="revue"><span>Abonnement à la revue fédérale, 11 numéros (35 €)</span></label>
     <label class="check adulte-only"><input type="checkbox" id="cyclosportives"><span>Je participe à des cyclosportives</span></label>
@@ -302,9 +302,9 @@ footer{color:var(--muted);font-size:13px;text-align:center}
     <label class="check" data-req="engagement"><input type="checkbox" id="engagement"><span>En adhérant au club, je m'engage à respecter scrupuleusement le Code de la route, les statuts et règlements de la FFVélo, les statuts du club et les informations de ce dossier d'adhésion.</span></label>
     <div class="group">
       <h3>Déclaration d'assurance du licencié</h3>
-      <label class="check" data-req="assur1"><input type="checkbox" id="assur1"><span>J'ai pris connaissance du résumé de la notice d'information relative au contrat d'assurance souscrit par la Fédération auprès d'Areas et Europ Assistance pour le compte de ses adhérents.</span></label>
+      <label class="check" data-req="assur1"><input type="checkbox" id="assur1"><span>J'ai pris connaissance du résumé de la notice d'information relative au contrat d'assurance souscrit par la Fédération auprès d'Areas et Redion pour le compte de ses adhérents.</span></label>
       <label class="check" data-req="assur2"><input type="checkbox" id="assur2"><span>J'ai été informé(e) de l'intérêt de souscrire des garanties d'indemnités contractuelles (décès, invalidité permanente, frais médicaux et assistance).</span></label>
-      <p class="hint">Notice complète et déclaration d'accident : espace licencié sur velo.fr. Questions sur le contrat : AIAC Courtage, 0 800 886 486.</p>
+      <p class="hint"><a href="NOTICE-D_INFORMATION_LICENCE_FFVELO_2027.pdf" target="_blank" rel="noopener"><b>Lire la notice d'information assurances 2027</b></a> (PDF, 3 pages, s'ouvre dans un nouvel onglet). Notice complète et déclaration d'accident : espace licencié sur ffvelo.fr. Questions sur le contrat : AIAC Courtage, 0 800 886 486.</p>
     </div>
     <label class="check"><input type="checkbox" id="mails" checked><span>J'accepte de recevoir les mails d'information du club, de la Fédération et de ses structures.</span></label>
     <label class="check"><input type="checkbox" id="imageFede"><span>J'accepte l'utilisation et l'exploitation non commerciale de mon image (ou de celle de mon enfant) dans le cadre de la promotion de la Fédération.</span></label>
@@ -699,7 +699,7 @@ function buildPdf(d){
   if (isJeune) { field("Pour le mineur, représentant légal de", fullName); field("Né(e) le", d.naissance); }
   field("Licencié de la Fédération au club", "CLUB CYCLO YVETOT");
   sub("Déclare");
-  check(d.assur1, "Avoir pris connaissance du contenu du présent résumé de la notice d'information relative au contrat d'assurance souscrit par la Fédération auprès d'Areas et Europ Assistance pour le compte de ses adhérents ;");
+  check(d.assur1, "Avoir pris connaissance du contenu du présent résumé de la notice d'information relative au contrat d'assurance souscrit par la Fédération auprès d'Areas et Redion pour le compte de ses adhérents ;");
   check(d.assur2, "Avoir été informé par la présente notice de l'intérêt que présente la souscription de garanties d'indemnités contractuelles (Décès, Invalidité Permanente, Frais médicaux, et Assistance) pour les personnes pratiquant une activité sportive relevant de la Fédération ;");
   check(true, `Avoir choisi la formule : ${FORMULES[c.f]} (${c.f})`);
   sub("Options complémentaires");
@@ -707,7 +707,7 @@ function buildPdf(d){
   check(d.optDeces, "Complément décès / invalidité");
   check(!d.optIJ && !d.optDeces, "Ne retenir aucune option complémentaire proposée");
   sigBlock([[isJeune ? `Représentant légal : ${parentName(d.p1)}` : `Licencié(e) souscripteur : ${fullName}`, signataire[1]]]);
-  para("Déclaration d'accident dans les 5 jours via l'espace licencié. Contrat : AIAC Courtage, n° vert 0 800 886 486, assurance-velo@aiac.fr. Assistance Europ Assistance, convention n° 58 225 249 : 01 41 85 95 26. Les données recueillies sont nécessaires à la gestion de l'adhésion et du contrat d'assurance (notice d'information assurance FFVélo).", 8);
+  para("Déclaration d'accident dans les 5 jours via l'espace licencié. Contrat : AIAC Courtage, n° vert 0 800 886 486, assurance-ffvelo@aiac.fr. Assistance Redion, convention n° 58 225 249 : 01 41 85 95 26. Les données recueillies sont nécessaires à la gestion de l'adhésion et du contrat d'assurance (notice d'information assurance FFVélo).", 8);
 
   if (isJeune) {
     /* Fiche renseignements */
