@@ -109,6 +109,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
   </div>
 
   <form id="f" novalidate>
+  <p class="note" id="familyNote" hidden><b>Membre suivant de la famille :</b> le nom, l'adresse, les parents, la commune et le mode de paiement sont repris, et le tarif famille est coché. Complétez le reste (prénom, date de naissance, licence, cases à cocher et signatures).</p>
 
   <!-- 1 -->
   <section class="step">
@@ -343,6 +344,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
     <ol id="nextSteps"></ol>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button type="button" class="btn" id="again">Télécharger à nouveau</button>
+      <button type="button" class="btn" id="familyNext">Inscrire un autre membre de la famille</button>
       <button type="button" class="btn ghost" id="newOne">Inscrire une autre personne</button>
     </div>
   </section>
@@ -878,7 +880,23 @@ form.addEventListener("submit", async e => {
   await savePdf();
 });
 $("again").addEventListener("click", savePdf);
+$("familyNext").addEventListener("click", () => {
+  const prevLicence = val("licence");
+  const keep = ["nom","adresse","cp","ville","tel","email","faitA","chefLicence","rang","mails",
+    "p1NomNaissance","p1NomUsage","p1Prenom","p1Tel","p1Email","p1Autorite","p1MemeAdresse","p1Adresse","p1Cp","p1Ville",
+    "p2NomNaissance","p2NomUsage","p2Prenom","p2Tel","p2Email","p2Autorite","p2MemeAdresse","p2Adresse","p2Cp","p2Ville",
+    "pay-ch","pay-es","pay-vir"];
+  const snap = {};
+  keep.forEach(id => { const el = $(id); if (el) snap[id] = (el.type === "radio" || el.type === "checkbox") ? el.checked : el.value; });
+  form.reset(); Object.keys(pads).forEach(k => { pads[k].drawn = false; }); $("sigs").innerHTML = ""; for (const k in pads) delete pads[k];
+  Object.entries(snap).forEach(([id, v]) => { const el = $(id); if (el.type === "radio" || el.type === "checkbox") el.checked = v; else el.value = v; });
+  $("famille").checked = true;
+  if (!val("chefLicence") && prevLicence) $("chefLicence").value = prevLicence;
+  $("done").hidden = true; lastPdf = null; $("familyNote").hidden = false;
+  refresh(); saveNow(); window.scrollTo(0,0);
+});
 $("newOne").addEventListener("click", () => {
+  $("familyNote").hidden = true;
   clearSaved(); form.reset(); Object.keys(pads).forEach(k => { pads[k].drawn = false; }); $("sigs").innerHTML = ""; for (const k in pads) delete pads[k];
   $("done").hidden = true; lastPdf = null; refresh(); window.scrollTo(0,0);
 });
