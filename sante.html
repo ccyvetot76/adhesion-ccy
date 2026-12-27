@@ -194,7 +194,7 @@ const ADULTE = [
     "Poursuivez-vous la pratique de cyclosportive et/ou l'activité physique intensive après 60 ans ?",
     "Un membre de votre famille (parents, frère, sœur, enfants) est-il décédé subitement d'une cause cardiaque ou inexpliquée ?",
     "Un membre de votre famille (parents, frère, sœur, enfants) a-t-il présenté une maladie cardiaque avant 35 ans ?",
-    ["Vous n'avez jamais réalisé d'électrocardiogramme (ECG) ?", "Nous recommandons de réaliser au moins un ECG dans la vie."] ]},
+    ["Avez-vous déjà réalisé un électrocardiogramme (ECG) ?", "Si vous n'en avez jamais fait, répondez NON. Nous recommandons de réaliser au moins un ECG dans la vie.", true] ]},
   { titre: "3. Les problématiques liées au sport, au cours des 12 derniers mois", niveau: 3, avis: "il est recommandé de prendre conseil auprès d'un médecin sur une contre-indication temporaire éventuelle.",
     consigne: "Si réponse positive à une des questions suivantes, il est recommandé de prendre conseil auprès d'un médecin sur une contre-indication temporaire éventuelle.", qs: [
     "Avez-vous expérimenté une baisse inexpliquée de performance ?",
@@ -215,9 +215,9 @@ function build(key, data){
     let html = "<h2>" + esc(sec.titre) + "</h2>";
     if (sec.consigne) html += '<p class="rule">' + esc(sec.consigne) + "</p>";
     sec.qs.forEach(q => {
-      const txt = Array.isArray(q) ? q[0] : q, note = Array.isArray(q) ? q[1] : "";
+      const txt = Array.isArray(q) ? q[0] : q, note = Array.isArray(q) ? q[1] : "", inv = Array.isArray(q) && q[2] ? "1" : "";
       const id = key + "-" + (n++);
-      html += '<div class="q" data-sec="' + si + '"><p>' + esc(txt) + (note ? "<small>" + esc(note) + "</small>" : "") + "</p>"
+      html += '<div class="q" data-sec="' + si + '" data-inv="' + inv + '"><p>' + esc(txt) + (note ? "<small>" + esc(note) + "</small>" : "") + "</p>"
         + '<div class="yn" role="radiogroup" aria-label="' + esc(txt) + '">'
         + '<label><input type="radio" name="' + id + '" value="oui" id="' + id + '-o"><span class="o">OUI</span></label>'
         + '<label><input type="radio" name="' + id + '" value="non" id="' + id + '-n"><span class="n">NON</span></label>'
@@ -231,7 +231,8 @@ function build(key, data){
 function answers(key){
   return Array.from(document.querySelectorAll("#" + key + "-questions .q")).map(q => {
     const c = q.querySelector("input:checked");
-    return { sec: +q.dataset.sec, val: c ? c.value : null };
+    const val = c ? c.value : null;
+    return { sec: +q.dataset.sec, val: val, risk: q.dataset.inv ? val === "non" : val === "oui" };
   });
 }
 function setV(v, cls, html){ v.className = "verdict " + cls; v.innerHTML = html; }
@@ -239,7 +240,7 @@ function verdict(key, data){
   const a = answers(key), done = a.filter(x => x.val).length, total = a.length;
   document.getElementById(key + "-progress").textContent = done + (done > 1 ? " réponses" : " réponse") + " sur " + total;
   const v = document.getElementById(key + "-verdict");
-  const oui = a.filter(x => x.val === "oui");
+  const oui = a.filter(x => x.risk);
   if (key === "jeune") {
     if (oui.length) {
       setV(v, "stop", "<h3>Au moins une réponse OUI : rendez-vous chez le médecin</h3>"
@@ -260,7 +261,7 @@ function verdict(key, data){
         + "<ul>" + items + "</ul>"
         + "<p>Dans le formulaire d'adhésion, cochez l'attestation seulement une fois que vous avez pris, ou que vous prendrez, ces dispositions. Aucun certificat médical n'est à joindre au dossier.</p>");
     } else if (done === total) {
-      setV(v, "ok", "<h3>Aucune réponse OUI</h3>"
+      setV(v, "ok", "<h3>Aucune réponse ne demande d'avis médical</h3>"
         + "<p>Retournez au formulaire d'adhésion et cochez l'attestation de l'étape « Questionnaire de santé ». Pensez à relire les 10 règles d'or ci-dessous.</p>");
     } else {
       setV(v, "wait", "<p>Répondez à toutes les questions pour voir les recommandations qui vous concernent.</p>");
