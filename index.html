@@ -68,6 +68,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .tarif tr:first-child td{border-top:0}
 .tarif td:last-child{text-align:right;white-space:nowrap}
 .tarif tr.total td{background:var(--ok-bg);font-weight:700;font-size:18px}
+.fsq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.fsq .choice span{padding:8px 14px;min-height:40px}
+.invalid.fsq > span{color:var(--danger)}
 .note{background:var(--bg);border-left:4px solid var(--vest);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px}
 details{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 details summary{cursor:pointer;padding:10px 14px;font-weight:600}
@@ -248,8 +251,52 @@ footer{color:var(--muted);font-size:13px;text-align:center}
       <label class="check" data-req="qs2"><input type="checkbox" id="qs2"><span>J'atteste sur l'honneur avoir répondu par la négative à toutes les rubriques du questionnaire de santé.</span></label>
       <label class="check" data-req="qs3"><input type="checkbox" id="qs3"><span>Je reconnais que les réponses apportées relèvent de ma responsabilité exclusive.</span></label>
       <div class="note">Une réponse « oui » à une seule question ? Ne cochez pas la 2e case et joignez un certificat médical de moins de 6 mois attestant l'absence de contre-indication au cyclotourisme.</div>
-      <div class="note"><b>Fiche sanitaire de liaison :</b> elle reste sur papier. Remplissez-la et remettez-la en main propre au référent de l'École française de vélo, avec l'ordonnance si votre enfant suit un traitement.</div>
+      <div class="note"><b>Fiche sanitaire de liaison :</b> elle se remplit à l'étape suivante, directement dans ce formulaire.</div>
     </div>
+  </section>
+
+  <!-- fiche sanitaire jeune -->
+  <section class="step jeune-only">
+    <h2><span class="n">6</span>Fiche sanitaire de liaison</h2>
+    <div class="note">Cette fiche recueille les renseignements médicaux utiles pendant l'accueil de l'enfant. Elle est enregistrée dans un <b>PDF séparé et confidentiel</b>, « Fiche sanitaire », à envoyer avec le dossier : le club la réserve à l'encadrement de l'École française de vélo et la détruit en fin de saison. En cas de problème médical identifié ensuite, prévenez le responsable et établissez une nouvelle fiche.</div>
+    <div class="group">
+      <h3>Vaccinations obligatoires</h3>
+      <p class="hint">À remplir à partir du carnet de santé ou des certificats de vaccination.</p>
+      <div class="grid"><label class="f">DT polio <span class="opt">date(s)</span><input type="text" id="fsVacDTPolio" placeholder="ex. 03/2019"></label><label class="f">DT coq <span class="opt">date(s)</span><input type="text" id="fsVacDTCoq" placeholder="ex. 03/2019"></label><label class="f">Tétracoq <span class="opt">date(s)</span><input type="text" id="fsVacTetracoq" placeholder="ex. 03/2019"></label><label class="f">Prise polio, rappels <span class="opt">date(s)</span><input type="text" id="fsVacPolioRappels" placeholder="ex. 03/2019"></label><label class="f">ROR, 1er vaccin <span class="opt">date(s)</span><input type="text" id="fsVacROR1" placeholder="ex. 03/2019"></label><label class="f">ROR, rappel <span class="opt">date(s)</span><input type="text" id="fsVacROR2" placeholder="ex. 03/2019"></label></div>
+      <label class="f">Si l'enfant n'est pas vacciné pour des raisons médicales, précisez la nature <span class="opt">facultatif</span><textarea id="fsNonVacc"></textarea></label>
+    </div>
+    <div class="group">
+      <h3>Renseignements médicaux</h3>
+      <span class="lbl">L'enfant a-t-il déjà eu les maladies suivantes ?</span>
+      <div class="fsq" data-req="fs_rubeole"><span>Rubéole</span><div class="choices"><label class="choice"><input type="radio" name="fs_rubeole" value="OUI" id="fs_rubeole-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_rubeole" value="NON" id="fs_rubeole-n"><span>Non</span></label></div></div> <div class="fsq" data-req="fs_varicelle"><span>Varicelle</span><div class="choices"><label class="choice"><input type="radio" name="fs_varicelle" value="OUI" id="fs_varicelle-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_varicelle" value="NON" id="fs_varicelle-n"><span>Non</span></label></div></div> <div class="fsq" data-req="fs_rougeole"><span>Rougeole</span><div class="choices"><label class="choice"><input type="radio" name="fs_rougeole" value="OUI" id="fs_rougeole-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_rougeole" value="NON" id="fs_rougeole-n"><span>Non</span></label></div></div> <div class="fsq" data-req="fs_oreillons"><span>Oreillons</span><div class="choices"><label class="choice"><input type="radio" name="fs_oreillons" value="OUI" id="fs_oreillons-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_oreillons" value="NON" id="fs_oreillons-n"><span>Non</span></label></div></div>
+      <div class="fsq" data-req="fs_asthme"><span>Votre enfant souffre-t-il d'asthme ?</span><div class="choices"><label class="choice"><input type="radio" name="fs_asthme" value="OUI" id="fs_asthme-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_asthme" value="NON" id="fs_asthme-n"><span>Non</span></label></div></div>
+      <label class="f">Circonstances des crises et traitement <span class="opt">si oui</span><textarea id="fsAsthmeTxt"></textarea></label>
+      <div class="fsq" data-req="fs_patho"><span>Votre enfant souffre-t-il de pathologie chronique ou aiguë en cours ?</span><div class="choices"><label class="choice"><input type="radio" name="fs_patho" value="OUI" id="fs_patho-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_patho" value="NON" id="fs_patho-n"><span>Non</span></label></div></div>
+      <label class="f">Précisez la ou les pathologies <span class="opt">si oui</span><textarea id="fsPathoTxt"></textarea></label>
+      <div class="fsq" data-req="fs_allergie"><span>Votre enfant souffre-t-il d'allergie ?</span><div class="choices"><label class="choice"><input type="radio" name="fs_allergie" value="OUI" id="fs_allergie-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_allergie" value="NON" id="fs_allergie-n"><span>Non</span></label></div></div>
+      <div class="group" id="fsAllBox" hidden>
+        <div class="fsq" data-req="fs_allAlim"><span>Allergie alimentaire</span><div class="choices"><label class="choice"><input type="radio" name="fs_allAlim" value="OUI" id="fs_allAlim-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_allAlim" value="NON" id="fs_allAlim-n"><span>Non</span></label></div></div>
+        <label class="f">Nature <span class="opt">si oui</span><input type="text" id="fsAllAlimTxt"></label>
+        <div class="fsq" data-req="fs_allMed"><span>Allergie médicamenteuse</span><div class="choices"><label class="choice"><input type="radio" name="fs_allMed" value="OUI" id="fs_allMed-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_allMed" value="NON" id="fs_allMed-n"><span>Non</span></label></div></div>
+        <label class="f">Nature <span class="opt">si oui</span><input type="text" id="fsAllMedTxt"></label>
+        <div class="fsq" data-req="fs_allEnv"><span>Allergie liée à l'environnement</span><div class="choices"><label class="choice"><input type="radio" name="fs_allEnv" value="OUI" id="fs_allEnv-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_allEnv" value="NON" id="fs_allEnv-n"><span>Non</span></label></div></div>
+        <label class="f">Nature <span class="opt">si oui</span><input type="text" id="fsAllEnvTxt"></label>
+      </div>
+      <div class="fsq" data-req="fs_traitement"><span>Votre enfant suit-il un autre traitement (sans rapport avec l'asthme, une pathologie ou une allergie) ?</span><div class="choices"><label class="choice"><input type="radio" name="fs_traitement" value="OUI" id="fs_traitement-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_traitement" value="NON" id="fs_traitement-n"><span>Non</span></label></div></div>
+      <label class="f">Précisez la nature du traitement <span class="opt">si oui</span><textarea id="fsTraitTxt"></textarea></label>
+      <div class="fsq" data-req="fs_antecedents"><span>Votre enfant a-t-il des antécédents médicaux, chirurgicaux ou toute autre information pouvant avoir des répercussions sur l'activité (type autisme, TDAH, TSA, DYS…) ?</span><div class="choices"><label class="choice"><input type="radio" name="fs_antecedents" value="OUI" id="fs_antecedents-o"><span>Oui</span></label><label class="choice"><input type="radio" name="fs_antecedents" value="NON" id="fs_antecedents-n"><span>Non</span></label></div></div>
+      <label class="f">Précisez lesquels <span class="opt">si oui</span><textarea id="fsAntecTxt"></textarea></label>
+    </div>
+    <div class="group">
+      <h3>Ordonnance</h3>
+      <p class="hint">Si l'enfant suit un traitement (asthme, pathologie, allergie ou autre), prenez l'ordonnance en photo : elle sera ajoutée au PDF de la fiche sanitaire.</p>
+      <label class="btn ghost" for="fsOrdo" style="width:max-content;cursor:pointer">Ajouter une photo de l'ordonnance</label>
+      <input type="file" id="fsOrdo" accept="image/*" multiple hidden>
+      <p class="hint" id="fsOrdoInfo">Aucune photo ajoutée.</p>
+      <button type="button" class="btn ghost" id="fsOrdoClear" hidden style="width:max-content">Retirer les photos</button>
+    </div>
+    <label class="check" data-req="fsAttest"><input type="checkbox" id="fsAttest"><span>Je soussigné(e), représentant légal de l'enfant, déclare exacts les renseignements portés sur cette fiche et autorise le responsable du séjour à prendre, le cas échéant, toutes mesures (traitements médicaux, hospitalisations, interventions chirurgicales) rendues nécessaires par l'état de l'enfant.</span></label>
+    <label class="check" data-req="fsConsent"><input type="checkbox" id="fsConsent"><span>J'accepte que ces informations de santé soient transmises au club, réservées à l'encadrement de l'École française de vélo et détruites en fin de saison.</span></label>
   </section>
 
   <!-- 6 jeune -->
@@ -258,7 +305,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
     <div class="group">
       <h3>Autorisation parentale</h3>
       <p class="hint">J'autorise mon enfant à participer aux activités organisées par le club sous la responsabilité de son président ou d'un encadrement compétent, dans le respect de la réglementation. En aucun cas l'enfant ne pratiquera les activités seul.</p>
-      <label class="check" data-req="apSanitaire"><input type="checkbox" id="apSanitaire"><span>J'atteste remettre la fiche sanitaire au responsable de l'encadrement, avec tous les renseignements concernant la santé de l'enfant et les directives en cas de nécessité.</span></label>
+      <label class="check" data-req="apSanitaire"><input type="checkbox" id="apSanitaire"><span>J'atteste transmettre la fiche sanitaire (remplie dans ce formulaire) au responsable de l'encadrement, avec tous les renseignements concernant la santé de l'enfant et les directives en cas de nécessité.</span></label>
       <label class="check" data-req="apUrgence"><input type="checkbox" id="apUrgence"><span>J'autorise le responsable de l'encadrement, <b class="resp">Aurélien GALLAIS</b>, à prendre toutes dispositions concernant les soins d'urgence ou l'hospitalisation, sur avis médical.</span></label>
       <label class="check" data-req="apExact"><input type="checkbox" id="apExact"><span>Je déclare sur l'honneur l'exactitude des renseignements fournis et je m'engage à signaler toute modification de l'état de santé de mon enfant, et à accepter les règlements en vigueur concernant les activités pratiquées au club.</span></label>
     </div>
@@ -344,6 +391,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
     <ol id="nextSteps"></ol>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button type="button" class="btn" id="again">Télécharger à nouveau</button>
+      <button type="button" class="btn" id="againFs" hidden>Télécharger la fiche sanitaire</button>
       <button type="button" class="btn" id="familyNext">Inscrire un autre membre de la famille</button>
       <button type="button" class="btn ghost" id="newOne">Inscrire une autre personne</button>
     </div>
@@ -421,6 +469,7 @@ function refresh(){
   $("p2AdrBox").hidden = $("p2MemeAdresse").checked;
   $("chequeBox").hidden = radio("paiement") !== "Chèque à l'ordre du CCY";
   $("virBox").hidden = radio("paiement") !== "Virement bancaire";
+  $("fsAllBox").hidden = radio("fs_allergie") !== "OUI";
   $("virLibelle").textContent = (val("nom").toUpperCase() + " " + val("prenom")).trim() || "NOM Prénom";
   // âge
   const a = age(), m = $("ageMsg");
@@ -507,7 +556,7 @@ function saveNow(){
   try {
     const fields = {};
     form.querySelectorAll("input, select, textarea").forEach(el => {
-      if (!el.id) return;
+      if (!el.id || el.type === "file") return;
       if (el.type === "radio" || el.type === "checkbox") fields[el.id] = el.checked;
       else fields[el.id] = el.value;
     });
@@ -546,7 +595,9 @@ function required(){
   if ($("famille").checked) r.push("chefLicence");
   if (p === "adulte") r.push("tel","email","qsAdulte");
   if (p === "jeune") {
-    r.push("p1NomNaissance","p1Prenom","p1Tel","p1Email","qs1","qs3","apSanitaire","apUrgence","apExact","reglement","droitImage");
+    r.push("p1NomNaissance","p1Prenom","p1Tel","p1Email","qs1","qs3","apSanitaire","apUrgence","apExact","reglement","droitImage",
+      "fs_rubeole","fs_varicelle","fs_rougeole","fs_oreillons","fs_asthme","fs_patho","fs_allergie","fs_traitement","fs_antecedents","fsAttest","fsConsent");
+    if (radio("fs_allergie") === "OUI") r.push("fs_allAlim","fs_allMed","fs_allEnv");
     if (val("p2NomNaissance") || val("p2Tel")) r.push("p2Prenom");
   }
   sigList().forEach(s => r.push(s[0]));
@@ -556,6 +607,7 @@ function filled(key){
   if (pads[key]) return pads[key].drawn;
   if (["parcours","statut","civilite","vae","formule","droitImage","paiement"].includes(key)) return !!radio(key);
   if (key === "pratique") return !!form.querySelector('input[name="pratique"]:checked');
+  if (key.startsWith("fs_")) return !!radio(key);
   const el = $(key); if (!el) return true;
   if (el.type === "checkbox") return el.checked;
   if (el.type === "email") return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim());
@@ -600,12 +652,22 @@ function collect(){
     faitA:val("faitA"), date:today(), paiement:radio("paiement"), numCheque:val("numCheque"),
     sig:{ adulte:sig("sigAdulte"), p1:sig("sigP1"), p2:sig("sigP2"), jeune:sig("sigJeune") }
   };
-  if (p === "jeune") { d.p1 = parent(1); d.p2 = parent(2); d.hasP2 = !!(d.p2.prenom || d.p2.nomNaissance); }
+  if (p === "jeune") { d.p1 = parent(1); d.p2 = parent(2); d.hasP2 = !!(d.p2.prenom || d.p2.nomNaissance);
+    d.fs = { vDTPolio:val("fsVacDTPolio"), vDTCoq:val("fsVacDTCoq"), vTetracoq:val("fsVacTetracoq"), vPolioRappels:val("fsVacPolioRappels"),
+      vROR1:val("fsVacROR1"), vROR2:val("fsVacROR2"), nonVacc:val("fsNonVacc"),
+      rubeole:radio("fs_rubeole"), varicelle:radio("fs_varicelle"), rougeole:radio("fs_rougeole"), oreillons:radio("fs_oreillons"),
+      asthme:radio("fs_asthme"), asthmeTxt:val("fsAsthmeTxt"), patho:radio("fs_patho"), pathoTxt:val("fsPathoTxt"),
+      allergie:radio("fs_allergie"), allAlim:radio("fs_allAlim"), allAlimTxt:val("fsAllAlimTxt"), allMed:radio("fs_allMed"), allMedTxt:val("fsAllMedTxt"),
+      allEnv:radio("fs_allEnv"), allEnvTxt:val("fsAllEnvTxt"), traitement:radio("fs_traitement"), traitTxt:val("fsTraitTxt"),
+      antecedents:radio("fs_antecedents"), antecTxt:val("fsAntecTxt"), attest:$("fsAttest").checked, consent:$("fsConsent").checked,
+      ordo: ordoImgs.slice() };
+    d.fs.needsOrdo = [d.fs.asthme, d.fs.patho, d.fs.allergie, d.fs.traitement].includes("OUI");
+  }
   return d;
 }
 
 /* ===== PDF ===== */
-function buildPdf(d){
+function buildPdf(d, mode){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit:"mm", format:"a4" });
   const M = 16, W = 210 - 2*M, BOTTOM = 297 - 18;
@@ -672,6 +734,51 @@ function buildPdf(d){
   const signataire = isJeune ? [`Représentant légal : ${parentName(d.p1)}`, d.sig.p1] : [`Licencié(e) : ${fullName}`, d.sig.adulte];
   const c = d.calc;
 
+  if (mode === "sanitaire") {
+    const f = d.fs, oui = v => v || "-";
+    header("A2", "Fiche sanitaire de liaison", "CONFIDENTIEL - réservé à l'encadrement de l'École française de vélo - détruite en fin de saison");
+    para("Cette fiche a été conçue pour recueillir les renseignements médicaux utiles pendant l'accueil de l'enfant. Elle sera détruite en fin de saison. En cas de problèmes médicaux identifiés après l'établissement de cette fiche, le représentant légal devra en informer le responsable et établir une nouvelle fiche.", 9);
+    sub("I. Enfant");
+    field("Nom", d.nom); field("Prénom", d.prenom); field("Sexe", d.civilite === "Madame" ? "Fille" : "Garçon"); field("Date de naissance", d.naissance);
+    sub("II. Vaccinations obligatoires");
+    [["DT polio", f.vDTPolio], ["DT coq", f.vDTCoq], ["Tétracoq", f.vTetracoq], ["Prise polio, rappels", f.vPolioRappels], ["ROR, 1er vaccin", f.vROR1], ["ROR, rappel", f.vROR2]].forEach(([l, v]) => field(l, oui(v)));
+    if (f.nonVacc) field("Non vacciné pour raisons médicales", f.nonVacc);
+    sub("III. Renseignements médicaux");
+    field("Maladies déjà eues", `Rubéole : ${f.rubeole}   Varicelle : ${f.varicelle}   Rougeole : ${f.rougeole}   Oreillons : ${f.oreillons}`);
+    field("Asthme", f.asthme + (f.asthmeTxt ? " - " + f.asthmeTxt : ""));
+    field("Pathologie chronique ou aiguë en cours", f.patho + (f.pathoTxt ? " - " + f.pathoTxt : ""));
+    field("Allergie", f.allergie);
+    if (f.allergie === "OUI") {
+      field("   Alimentaire", f.allAlim + (f.allAlimTxt ? " - " + f.allAlimTxt : ""));
+      field("   Médicamenteuse", f.allMed + (f.allMedTxt ? " - " + f.allMedTxt : ""));
+      field("   Liée à l'environnement", f.allEnv + (f.allEnvTxt ? " - " + f.allEnvTxt : ""));
+    }
+    field("Autre traitement", f.traitement + (f.traitTxt ? " - " + f.traitTxt : ""));
+    field("Antécédents (autisme, TDAH, TSA, DYS...)", f.antecedents + (f.antecTxt ? " - " + f.antecTxt : ""));
+    field("Ordonnance(s)", f.ordo.length ? `${f.ordo.length} photo(s) en fin de document` : "aucune jointe");
+    sub("IV. Représentant légal de l'enfant à contacter");
+    field("Nom, prénom", parentName(d.p1)); field("Adresse", `${d.p1.adresse}, ${d.p1.cp} ${d.p1.ville}`);
+    field(`Tél. ${d.p1.prenom}`, d.p1.tel); if (d.hasP2) field(`Tél. ${d.p2.prenom}`, d.p2.tel);
+    check(f.attest, "Je soussigné, représentant légal de l'enfant, déclare exacts les renseignements portés sur cette fiche et autorise le responsable du séjour à prendre, le cas échéant, toutes mesures (traitements médicaux, hospitalisations, interventions chirurgicales) rendues nécessaires par l'état de l'enfant.");
+    check(f.consent, "J'accepte que ces informations de santé soient transmises au club, réservées à l'encadrement de l'École française de vélo et détruites en fin de saison.");
+    sigBlock([[`Représentant légal : ${parentName(d.p1)}`, d.sig.p1]]);
+    field("Partie réservée à l'organisateur", `CLUB CYCLO YVETOT - Saison sportive ${CFG.saison}`);
+    f.ordo.forEach((im, i) => {
+      doc.addPage(); y = M;
+      doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(...GREEN);
+      doc.text(T(`Ordonnance ${f.ordo.length > 1 ? (i + 1) + " / " + f.ordo.length : ""} - ${fullName}`), M, y); doc.setTextColor(20); y += 6;
+      const maxH = BOTTOM - y, k = Math.min(W / im.w, maxH / im.h);
+      try { doc.addImage(im.url, "JPEG", M, y, im.w * k, im.h * k); } catch (e) {}
+    });
+    const nn = doc.getNumberOfPages();
+    for (let i = 1; i <= nn; i++) {
+      doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(120);
+      doc.text(T(`Fiche sanitaire ${fullName} - CONFIDENTIEL - remplie en ligne le ${d.date}`), M, 290);
+      doc.text(`${i} / ${nn}`, M + W, 290, { align:"right" });
+    }
+    return doc;
+  }
+
   /* Page de garde */
   try { doc.addImage(BANNER_JPG, "JPEG", 45, 10, 120, 120*472/932); } catch(e) {}
   doc.setDrawColor(...GREEN); doc.setLineWidth(1.2); doc.line(M, 76, M+W, 76);
@@ -693,7 +800,7 @@ function buildPdf(d){
   pieces.forEach(p => check(true, p));
   sub("À remettre en plus au club");
   check(false, `Le règlement de ${c.total.toFixed(2).replace(".",",")} € (${d.paiement})`);
-  if (isJeune) check(false, "La fiche sanitaire de liaison papier, remplie et signée (et l'ordonnance si traitement), au référent de l'École française de vélo");
+  if (isJeune) check(false, "La fiche sanitaire de liaison : PDF séparé et confidentiel « Fiche_sanitaire », à envoyer avec ce dossier" + (d.fs && d.fs.needsOrdo && !d.fs.ordo.length ? " (et l'ordonnance à remettre au référent)" : ""));
   if (isJeune && !d.qs[1]) check(false, "Un certificat médical de moins de 6 mois (réponse « oui » au questionnaire de santé)");
   if (isJeune) check(false, "Une photo du jeune");
 
@@ -794,7 +901,7 @@ function buildPdf(d){
     field("Autorise l'enfant", fullName);
     para("à participer aux activités organisées par le club sous la responsabilité de son président ou d'un encadrement compétent mis en place par le président (adulte accompagnateur, animateur, initiateur, moniteur) et dans le respect de la réglementation en vigueur. En aucun cas l'enfant pratiquera les activités seul.", 9.5);
     field("Recommandations particulières des parents", d.reco);
-    check(d.apSanitaire, "Atteste avoir remis la fiche sanitaire au responsable de l'encadrement, avec tous les renseignements concernant la santé de l'enfant et les directives en cas de nécessité.");
+    check(d.apSanitaire, "Atteste avoir transmis la fiche sanitaire au responsable de l'encadrement, avec tous les renseignements concernant la santé de l'enfant et les directives en cas de nécessité.");
     check(d.apUrgence, `Autorise le responsable de l'encadrement, ${CFG.responsableEncadrement}, à prendre toutes dispositions concernant les soins d'urgence ou l'hospitalisation, sur avis médical, concernant l'enfant susnommé.`);
     check(d.apExact, "Je déclare sur l'honneur l'exactitude des renseignements fournis, et je m'engage à signaler toute modification concernant l'état de santé de mon enfant, et à accepter les règlements en vigueur concernant les activités pratiquées au sein du club.");
     sigBlock(sigP);
@@ -829,16 +936,20 @@ function buildPdf(d){
 
 /* ===== Envoi ===== */
 let lastPdf = null;
+function dlBlob(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 async function savePdf(){
   if (!lastPdf) return;
   const dl = window.claude ? await window.claude.use("downloads") : null;
   if (!dl) {
     // Site normal (hors claude.ai) : téléchargement classique du navigateur
     if (window.claude) { showDone("unavailable"); return; }
-    const url = URL.createObjectURL(lastPdf.blob);
-    const a = document.createElement("a"); a.href = url; a.download = lastPdf.name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    dlBlob(lastPdf.blob, lastPdf.name);
+    if (lastPdf.fs) setTimeout(() => dlBlob(lastPdf.fs.blob, lastPdf.fs.name), 1200);
     showDone("saved"); return;
   }
   try { await dl.save({ filename: lastPdf.name, data: lastPdf.blob }); showDone("saved"); }
@@ -848,7 +959,7 @@ function showDone(state){
   const d = lastPdf.data, isJ = d.parcours === "jeune";
   $("done").hidden = false;
   const msgs = {
-    saved: `Le fichier « ${lastPdf.name} » est enregistré sur votre appareil.`,
+    saved: lastPdf.fs ? `Deux fichiers sont enregistrés sur votre appareil : « ${lastPdf.name} » et « ${lastPdf.fs.name} ». Si le second n'apparaît pas, appuyez sur « Télécharger la fiche sanitaire ».` : `Le fichier « ${lastPdf.name} » est enregistré sur votre appareil.`,
     declined: "Le téléchargement a été annulé. Appuyez sur « Télécharger à nouveau ».",
     unavailable: "Le téléchargement n'est pas possible dans cet affichage. Ouvrez le lien dans Safari ou Chrome, puis recommencez.",
     error: "Le téléchargement n'a pas abouti. Réessayez dans un instant."
@@ -857,7 +968,9 @@ function showDone(state){
   const steps = [];
   steps.push(CFG.clubEmail ? `Envoyez le PDF par e-mail au club : ${CFG.clubEmail}` : "Transmettez le PDF au club (par e-mail ou sur clé USB, selon ce que vous a indiqué un bénévole).");
   steps.push(d.paiement === "Virement bancaire" ? `Faites le virement de ${eur(d.calc.total)} sur le compte du club, avec le libellé « ${d.nom} ${d.prenom} ». Le RIB du club se télécharge depuis le formulaire, à l'étape « Règlement de la cotisation ».` : `Remettez le règlement de ${eur(d.calc.total)} (${d.paiement}) à un bénévole.`);
-  if (isJ) steps.push("Remettez la fiche sanitaire de liaison papier au référent de l'École française de vélo.");
+  $("againFs").hidden = !lastPdf.fs;
+  if (isJ) steps.push("Joignez aussi au même e-mail la fiche sanitaire (PDF « Fiche_sanitaire », confidentiel).");
+  if (isJ && d.fs && d.fs.needsOrdo && !d.fs.ordo.length) steps.push("Vous n'avez pas ajouté de photo d'ordonnance : remettez l'ordonnance au référent de l'École française de vélo.");
   if (isJ && !d.qs[1]) steps.push("Joignez un certificat médical de moins de 6 mois.");
   $("nextSteps").innerHTML = steps.map(s => `<li>${s.replace(/</g,"&lt;")}</li>`).join("");
   $("done").scrollIntoView({ block:"start" });
@@ -877,9 +990,36 @@ form.addEventListener("submit", async e => {
   const pdf = buildPdf(d);
   const safe = t => t.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9-]+/g,"_");
   lastPdf = { data:d, blob: pdf.output("blob"), name: `Dossier_CCY_${CFG.saison}_${safe(d.nom)}_${safe(d.prenom)}.pdf` };
+  if (d.parcours === "jeune") lastPdf.fs = { blob: buildPdf(d, "sanitaire").output("blob"), name: `Fiche_sanitaire_${CFG.saison}_${safe(d.nom)}_${safe(d.prenom)}.pdf` };
   await savePdf();
 });
 $("again").addEventListener("click", savePdf);
+$("againFs").addEventListener("click", () => { if (lastPdf && lastPdf.fs) dlBlob(lastPdf.fs.blob, lastPdf.fs.name); });
+/* ===== Fiche sanitaire : photos d'ordonnance ===== */
+let ordoImgs = [];
+function updateOrdoInfo(){
+  $("fsOrdoInfo").textContent = ordoImgs.length ? (ordoImgs.length + (ordoImgs.length > 1 ? " photos ajoutées." : " photo ajoutée.")) : "Aucune photo ajoutée.";
+  $("fsOrdoClear").hidden = !ordoImgs.length;
+}
+function loadImage(file){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      const max = 1600, k = Math.min(1, max / Math.max(im.width, im.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+      resolve({ url: cv.toDataURL("image/jpeg", 0.82), w: cv.width, h: cv.height });
+    }; im.onerror = reject; im.src = fr.result; };
+    fr.onerror = reject; fr.readAsDataURL(file);
+  });
+}
+$("fsOrdo").addEventListener("change", async e => {
+  for (const f of Array.from(e.target.files || [])) { try { ordoImgs.push(await loadImage(f)); } catch (err) {} }
+  e.target.value = ""; updateOrdoInfo();
+});
+$("fsOrdoClear").addEventListener("click", () => { ordoImgs = []; updateOrdoInfo(); });
+form.addEventListener("reset", () => { ordoImgs = []; setTimeout(updateOrdoInfo, 0); });
+
 $("familyNext").addEventListener("click", () => {
   const prevLicence = val("licence");
   const keep = ["nom","adresse","cp","ville","tel","email","faitA","chefLicence","rang","mails",
