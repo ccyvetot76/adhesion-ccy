@@ -325,10 +325,12 @@ footer{color:var(--muted);font-size:13px;text-align:center}
       <div class="choices">
         <label class="choice"><input type="radio" name="paiement" value="Chèque à l'ordre du CCY" id="pay-ch"><span>Chèque à l'ordre du CCY</span></label>
         <label class="choice"><input type="radio" name="paiement" value="Espèces" id="pay-es"><span>Espèces</span></label>
+        <label class="choice"><input type="radio" name="paiement" value="Virement bancaire" id="pay-vir"><span>Virement bancaire</span></label>
       </div>
     </div>
     <label class="f" id="chequeBox" hidden style="max-width:320px">N° de chèque <span class="opt">facultatif</span><input type="text" id="numCheque" inputmode="numeric"></label>
-    <p class="hint">Le règlement se remet à un bénévole du club, avec le dossier.</p>
+    <div class="note" id="virBox" hidden>Libellé du virement à indiquer : <b id="virLibelle">NOM Prénom</b><br>Les coordonnées bancaires du club (RIB) sont à demander au club : clubcycloyvetot@gmail.com</div>
+    <p class="hint">Le règlement par chèque ou en espèces se remet à un bénévole du club.</p>
   </section>
 
   <p id="summary" hidden></p>
@@ -416,6 +418,8 @@ function refresh(){
   $("p1AdrBox").hidden = $("p1MemeAdresse").checked;
   $("p2AdrBox").hidden = $("p2MemeAdresse").checked;
   $("chequeBox").hidden = radio("paiement") !== "Chèque à l'ordre du CCY";
+  $("virBox").hidden = radio("paiement") !== "Virement bancaire";
+  $("virLibelle").textContent = (val("nom").toUpperCase() + " " + val("prenom")).trim() || "NOM Prénom";
   // âge
   const a = age(), m = $("ageMsg");
   m.hidden = true;
@@ -642,7 +646,7 @@ function buildPdf(d){
   field("Catégorie", c.g.label);
   field("Formule", `${FORMULES[c.f]}${d.optIJ||d.optDeces ? " + options : " + [d.optIJ&&"indemnité journalière", d.optDeces&&"complément décès/invalidité"].filter(Boolean).join(", ") : ""}`);
   field("Montant", `${c.fed.toFixed(2).replace(".",",")} € (A) + ${c.club.toFixed(2).replace(".",",")} € (B)${c.revue ? " + revue 35,00 €" : ""} = ${c.total.toFixed(2).replace(".",",")} €`);
-  field("Règlement", d.paiement + (d.numCheque ? ` n° ${d.numCheque}` : ""));
+  field("Règlement", d.paiement + (d.numCheque ? ` n° ${d.numCheque}` : "") + (d.paiement === "Virement bancaire" ? ` (libellé : ${d.nom} ${d.prenom})` : ""));
   sub("Contenu du dossier");
   const pieces = ["Bulletin d'adhésion au club", "Déclaration du licencié (assurance FFVélo)"];
   if (isJeune) pieces.push("Fiche de renseignements du jeune", "Attestation QS-Jeunes", "Autorisation parentale", "Règlement intérieur de l'École française de vélo et droit à l'image");
@@ -676,7 +680,7 @@ function buildPdf(d){
   field("Cotisation club (B)", eur(c.club));
   field("Abonnement revue (11 numéros)", d.revue ? "Oui, 35 €" : "Non");
   field("Total", eur(c.total));
-  field("Règlement", d.paiement + (d.numCheque ? `, n° ${d.numCheque}` : ""));
+  field("Règlement", d.paiement + (d.numCheque ? `, n° ${d.numCheque}` : "") + (d.paiement === "Virement bancaire" ? ` (libellé : ${d.nom} ${d.prenom})` : ""));
   sub("Questionnaire de santé");
   if (isJeune) {
     check(d.qs[0], "J'atteste sur l'honneur avoir renseigné le questionnaire de santé (QS-JEUNES) qui m'a été remis par mon club.");
@@ -812,7 +816,7 @@ function showDone(state){
   $("doneMsg").textContent = msgs[state];
   const steps = [];
   steps.push(CFG.clubEmail ? `Envoyez le PDF par e-mail au club : ${CFG.clubEmail}` : "Transmettez le PDF au club (par e-mail ou sur clé USB, selon ce que vous a indiqué un bénévole).");
-  steps.push(`Remettez le règlement de ${eur(d.calc.total)} (${d.paiement}) à un bénévole.`);
+  steps.push(d.paiement === "Virement bancaire" ? `Faites le virement de ${eur(d.calc.total)} sur le compte du club, avec le libellé « ${d.nom} ${d.prenom} ». Si vous n'avez pas le RIB du club, demandez-le par e-mail.` : `Remettez le règlement de ${eur(d.calc.total)} (${d.paiement}) à un bénévole.`);
   if (isJ) steps.push("Remettez la fiche sanitaire de liaison papier au référent de l'École française de vélo.");
   if (isJ && !d.qs[1]) steps.push("Joignez un certificat médical de moins de 6 mois.");
   $("nextSteps").innerHTML = steps.map(s => `<li>${s.replace(/</g,"&lt;")}</li>`).join("");
