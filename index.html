@@ -105,7 +105,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 
 <main class="wrap">
   <div class="intro">
-    <p>Comptez 10 minutes. Ce formulaire remplace les documents papier du dossier (bulletin d'adhésion, déclaration d'assurance et, pour les jeunes, les fiches de l'École française de vélo). Rien n'est envoyé sur Internet : le PDF est créé sur votre téléphone ou ordinateur.</p>
+    <p>Comptez 10 minutes. Ce formulaire remplace les documents papier du dossier (bulletin d'adhésion, déclaration d'assurance et, pour les jeunes, les fiches de l'École française de vélo). Rien n'est envoyé sur Internet : le PDF est créé sur votre téléphone ou ordinateur. Vos réponses restent enregistrées sur cet appareil : si vous quittez la page (questionnaire de santé, RIB…), vous les retrouvez en revenant.</p>
   </div>
 
   <form id="f" novalidate>
@@ -490,14 +490,52 @@ function setupPad(id, w){
   const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = pt(e); ctx.beginPath(); ctx.arc(last[0],last[1],1.1,0,7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); pad.drawn = true; w.classList.remove("invalid"); });
   cv.addEventListener("pointermove", e => { if(!last) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; });
-  const end = () => last = null;
+  const end = () => { if (last) saveSoon(); last = null; };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-  w.querySelector("button").addEventListener("click", () => { pad.drawn = false; size(); });
+  w.querySelector("button").addEventListener("click", () => { pad.drawn = false; size(); saveSoon(); });
 }
 
-form.addEventListener("input", e => { e.target.closest(".invalid")?.classList.remove("invalid"); refresh(); });
-form.addEventListener("change", refresh);
-refresh();
+form.addEventListener("input", e => { e.target.closest(".invalid")?.classList.remove("invalid"); refresh(); saveSoon(); });
+form.addEventListener("change", () => { refresh(); saveSoon(); });
+
+/* ===== Sauvegarde automatique sur l'appareil (si on quitte la page puis revient) ===== */
+const SAVE_KEY = "ccy-adhesion-" + CFG.saison;
+let saveTimer = null;
+function saveNow(){
+  try {
+    const fields = {};
+    form.querySelectorAll("input, select, textarea").forEach(el => {
+      if (!el.id) return;
+      if (el.type === "radio" || el.type === "checkbox") fields[el.id] = el.checked;
+      else fields[el.id] = el.value;
+    });
+    const sigs = {};
+    Object.keys(pads).forEach(k => { if (pads[k].drawn) sigs[k] = pads[k].canvas.toDataURL("image/png"); });
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ t: Date.now(), fields, sigs }));
+  } catch (e) {}
+}
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
+function clearSaved(){ try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function restoreSaved(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+  if (!s || !s.fields || Date.now() - s.t > 30*24*3600*1000) return false;
+  const apply = () => Object.entries(s.fields).forEach(([id, v]) => {
+    const el = document.getElementById(id); if (!el) return;
+    if (el.type === "radio" || el.type === "checkbox") el.checked = !!v; else el.value = v;
+  });
+  apply(); refresh(); apply(); refresh();
+  Object.entries(s.sigs || {}).forEach(([id, url]) => {
+    const p = pads[id]; if (!p) return;
+    const im = new Image();
+    im.onload = () => { const r = p.canvas.getBoundingClientRect(); p.ctx.drawImage(im, 0, 0, r.width, r.height); p.drawn = true; };
+    im.src = url;
+  });
+  return true;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); });
+window.addEventListener("pagehide", saveNow);
+if (!restoreSaved()) refresh();
 
 /* ===== Validation ===== */
 function required(){
@@ -841,7 +879,7 @@ form.addEventListener("submit", async e => {
 });
 $("again").addEventListener("click", savePdf);
 $("newOne").addEventListener("click", () => {
-  form.reset(); Object.keys(pads).forEach(k => { pads[k].drawn = false; }); $("sigs").innerHTML = ""; for (const k in pads) delete pads[k];
+  clearSaved(); form.reset(); Object.keys(pads).forEach(k => { pads[k].drawn = false; }); $("sigs").innerHTML = ""; for (const k in pads) delete pads[k];
   $("done").hidden = true; lastPdf = null; refresh(); window.scrollTo(0,0);
 });
 </script>
