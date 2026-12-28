@@ -295,7 +295,8 @@ footer{color:var(--muted);font-size:13px;text-align:center}
       <p class="hint" id="fsOrdoInfo">Aucune photo ajoutée.</p>
       <button type="button" class="btn ghost" id="fsOrdoClear" hidden style="width:max-content">Retirer les photos</button>
     </div>
-    <label class="check" data-req="fsAttest"><input type="checkbox" id="fsAttest"><span>Je soussigné(e), représentant légal de l'enfant, déclare exacts les renseignements portés sur cette fiche et autorise le responsable du séjour à prendre, le cas échéant, toutes mesures (traitements médicaux, hospitalisations, interventions chirurgicales) rendues nécessaires par l'état de l'enfant.</span></label>
+    <label class="check" data-req="fsAttest"><input type="checkbox" id="fsAttest"><span>Je soussigné(e), représentant légal de l'enfant, déclare exacts les renseignements portés sur cette fiche.</span></label>
+    <label class="check"><input type="checkbox" id="fsSoins"><span>J'autorise le responsable du séjour à prendre, le cas échéant, toutes mesures (traitements médicaux, hospitalisations, interventions chirurgicales) rendues nécessaires par l'état de l'enfant. <i>(facultatif : sans cette autorisation, l'inscription reste possible)</i></span></label>
     <label class="check" data-req="fsConsent"><input type="checkbox" id="fsConsent"><span>J'accepte que ces informations de santé soient transmises au club, réservées à l'encadrement de l'École française de vélo et détruites en fin de saison.</span></label>
   </section>
 
@@ -307,6 +308,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
       <p class="hint">J'autorise mon enfant à participer aux activités organisées par le club sous la responsabilité de son président ou d'un encadrement compétent, dans le respect de la réglementation. En aucun cas l'enfant ne pratiquera les activités seul.</p>
       <label class="check" data-req="apSanitaire"><input type="checkbox" id="apSanitaire"><span>J'atteste transmettre la fiche sanitaire (remplie dans ce formulaire) au responsable de l'encadrement, avec tous les renseignements concernant la santé de l'enfant et les directives en cas de nécessité.</span></label>
       <label class="check" data-req="apUrgence"><input type="checkbox" id="apUrgence"><span>J'autorise le responsable de l'encadrement, <b class="resp">Aurélien GALLAIS</b>, à prendre toutes dispositions concernant les soins d'urgence ou l'hospitalisation, sur avis médical.</span></label>
+      <p class="hint">Case facultative : si vous ne donnez pas cette autorisation, l'inscription reste possible.</p>
       <label class="check" data-req="apExact"><input type="checkbox" id="apExact"><span>Je déclare sur l'honneur l'exactitude des renseignements fournis et je m'engage à signaler toute modification de l'état de santé de mon enfant, et à accepter les règlements en vigueur concernant les activités pratiquées au club.</span></label>
     </div>
     <div class="group">
@@ -594,7 +596,7 @@ function required(){
   if ($("famille").checked) r.push("chefLicence");
   if (p === "adulte") r.push("tel","email","qsAdulte");
   if (p === "jeune") {
-    r.push("p1NomNaissance","p1Prenom","p1Tel","p1Email","qs1","qs3","apSanitaire","apUrgence","apExact","reglement","droitImage",
+    r.push("p1NomNaissance","p1Prenom","p1Tel","p1Email","qs1","qs3","apSanitaire","apExact","reglement","droitImage",
       "fs_rubeole","fs_varicelle","fs_rougeole","fs_oreillons","fs_asthme","fs_patho","fs_allergie","fs_traitement","fs_antecedents","fsAttest","fsConsent");
     if (radio("fs_allergie") === "OUI") r.push("fs_allAlim","fs_allMed","fs_allEnv");
     if (val("p2NomNaissance") || val("p2Tel")) r.push("p2Prenom");
@@ -658,7 +660,7 @@ function collect(){
       asthme:radio("fs_asthme"), asthmeTxt:val("fsAsthmeTxt"), patho:radio("fs_patho"), pathoTxt:val("fsPathoTxt"),
       allergie:radio("fs_allergie"), allAlim:radio("fs_allAlim"), allAlimTxt:val("fsAllAlimTxt"), allMed:radio("fs_allMed"), allMedTxt:val("fsAllMedTxt"),
       allEnv:radio("fs_allEnv"), allEnvTxt:val("fsAllEnvTxt"), traitement:radio("fs_traitement"), traitTxt:val("fsTraitTxt"),
-      antecedents:radio("fs_antecedents"), antecTxt:val("fsAntecTxt"), attest:$("fsAttest").checked, consent:$("fsConsent").checked,
+      antecedents:radio("fs_antecedents"), antecTxt:val("fsAntecTxt"), attest:$("fsAttest").checked, consent:$("fsConsent").checked, soins:$("fsSoins").checked,
       ordo: ordoImgs.slice() };
     d.fs.needsOrdo = [d.fs.asthme, d.fs.patho, d.fs.allergie, d.fs.traitement].includes("OUI");
   }
@@ -758,7 +760,8 @@ function buildPdf(d, mode){
     sub("IV. Représentant légal de l'enfant à contacter");
     field("Nom, prénom", parentName(d.p1)); field("Adresse", `${d.p1.adresse}, ${d.p1.cp} ${d.p1.ville}`);
     field(`Tél. ${d.p1.prenom}`, d.p1.tel); if (d.hasP2) field(`Tél. ${d.p2.prenom}`, d.p2.tel);
-    check(f.attest, "Je soussigné, représentant légal de l'enfant, déclare exacts les renseignements portés sur cette fiche et autorise le responsable du séjour à prendre, le cas échéant, toutes mesures (traitements médicaux, hospitalisations, interventions chirurgicales) rendues nécessaires par l'état de l'enfant.");
+    check(f.attest, "Je soussigné, représentant légal de l'enfant, déclare exacts les renseignements portés sur cette fiche.");
+    check(f.soins, "Autorise le responsable du séjour à prendre, le cas échéant, toutes mesures (traitements médicaux, hospitalisations, interventions chirurgicales) rendues nécessaires par l'état de l'enfant." + (f.soins ? "" : " (NON AUTORISÉ par le représentant légal)"));
     check(f.consent, "J'accepte que ces informations de santé soient transmises au club, réservées à l'encadrement de l'École française de vélo et détruites en fin de saison.");
     sigBlock([[`Représentant légal : ${parentName(d.p1)}`, d.sig.p1]]);
     field("Partie réservée à l'organisateur", `CLUB CYCLO YVETOT - Saison sportive ${CFG.saison}`);
@@ -902,6 +905,7 @@ function buildPdf(d, mode){
     field("Recommandations particulières des parents", d.reco);
     check(d.apSanitaire, "Atteste avoir transmis la fiche sanitaire au responsable de l'encadrement, avec tous les renseignements concernant la santé de l'enfant et les directives en cas de nécessité.");
     check(d.apUrgence, `Autorise le responsable de l'encadrement, ${CFG.responsableEncadrement}, à prendre toutes dispositions concernant les soins d'urgence ou l'hospitalisation, sur avis médical, concernant l'enfant susnommé.`);
+    if (!d.apUrgence) para("Les parents n'autorisent pas le responsable de l'encadrement à prendre ces dispositions.", 9);
     check(d.apExact, "Je déclare sur l'honneur l'exactitude des renseignements fournis, et je m'engage à signaler toute modification concernant l'état de santé de mon enfant, et à accepter les règlements en vigueur concernant les activités pratiquées au sein du club.");
     sigBlock(sigP);
 
