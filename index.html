@@ -120,7 +120,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
     <div class="group" data-req="parcours">
       <div class="choices">
         <label class="choice"><input type="radio" name="parcours" value="adulte" id="p-adulte"><span>Un adulte<small>18 ans et plus</small></span></label>
-        <label class="choice"><input type="radio" name="parcours" value="jeune" id="p-jeune"><span>Un jeune de 7 à 17 ans<small>École française de vélo</small></span></label>
+        <label class="choice"><input type="radio" name="parcours" value="jeune" id="p-jeune"><span>Un jeune de 6 à 18 ans<small>École française de vélo</small></span></label>
       </div>
     </div>
     <div class="group" data-req="statut">
@@ -410,13 +410,13 @@ const CFG = {
   individuel: {
     adulte25:   { MB:57,   PB:59,   GB:109,  club:17.5, label:"Adulte de plus de 25 ans" },
     adulte1825: { MB:40.5, PB:42.5, GB:92.5, club:17.5, label:"Adulte de 18 à 25 ans" },
-    mineur:     { MB:null, PB:15.5, GB:65.5, club:26.5, label:"Mineur 7 ans et + (licence EFV Team)" }
+    mineur:     { MB:null, PB:15.5, GB:65.5, club:26.5, label:"Mineur 6 ans et + (licence EFV Team)" }
   },
   famille: {
     adulte1:    { MB:57,   PB:59,   GB:109,  club:17.5, label:"Famille, 1er adulte de plus de 25 ans" },
     adulte2:    { MB:41.5, PB:43.5, GB:93.5, club:17.5, label:"Famille, 2e adulte de plus de 25 ans" },
     adulte1825: { MB:40.5, PB:42.5, GB:92.5, club:17.5, label:"Famille, adulte de 18 à 25 ans" },
-    mineur:     { MB:23,   PB:24,   GB:74,   club:26.5, label:"Famille, mineur 7 ans et +" }
+    mineur:     { MB:23,   PB:24,   GB:74,   club:26.5, label:"Famille, mineur 6 ans et +" }
   }
 };
 const FORMULES = { MB:"Mini braquet", PB:"Petit braquet", GB:"Grand braquet" };
@@ -473,8 +473,8 @@ function refresh(){
   // âge
   const a = age(), m = $("ageMsg");
   m.hidden = true;
-  if (a !== null && p === "jeune" && (a < 7 || a > 17)) { m.textContent = `Âge en ${CFG.saison} : ${a} ans. L'École française de vélo accueille les jeunes de 7 à 17 ans.`; m.hidden = false; }
-  if (a !== null && p === "adulte" && a < 18) { m.textContent = `Âge en ${CFG.saison} : ${a} ans. Choisissez « Un jeune de 7 à 17 ans » à l'étape 1.`; m.hidden = false; }
+  if (a !== null && p === "jeune" && (a < 6 || a > 18)) { m.textContent = `Âge en ${CFG.saison} : ${a} ans. L'École française de vélo accueille les jeunes de 6 à 18 ans.`; m.hidden = false; }
+  if (a !== null && p === "adulte" && a < 18) { m.textContent = `Âge en ${CFG.saison} : ${a} ans. Choisissez « Un jeune de 6 à 18 ans » à l'étape 1.`; m.hidden = false; }
   renderFormules(); renderTarif(); renderSigs();
 }
 function renderFormules(){
@@ -616,7 +616,7 @@ function validate(){
   document.querySelectorAll(".invalid").forEach(e=>e.classList.remove("invalid"));
   const miss = required().filter(k => !filled(k));
   const a = age(), p = parcours();
-  let ageBad = a !== null && ((p === "jeune" && (a < 7 || a > 17)) || (p === "adulte" && a < 18));
+  let ageBad = a !== null && ((p === "jeune" && (a < 6 || a > 18)) || (p === "adulte" && a < 18));
   miss.forEach(k => { const el = document.querySelector(`[data-req="${k}"]`); if (el) el.classList.add("invalid"); });
   if (ageBad) document.querySelector('[data-req="naissance"]').classList.add("invalid");
   return { ok: !miss.length && !ageBad, count: miss.length + (ageBad?1:0) };
