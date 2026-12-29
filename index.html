@@ -68,6 +68,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .tarif tr:first-child td{border-top:0}
 .tarif td:last-child{text-align:right;white-space:nowrap}
 .tarif tr.total td{background:var(--ok-bg);font-weight:700;font-size:18px}
+.sendbox{display:grid;gap:8px}
+#sendStatus{margin:0;font-weight:600}
 .fsq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
 .fsq .choice span{padding:8px 14px;min-height:40px}
 .invalid.fsq > span{color:var(--danger)}
@@ -108,7 +110,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 
 <main class="wrap">
   <div class="intro">
-    <p>Comptez 10 minutes. Ce formulaire remplace les documents papier du dossier (bulletin d'adhésion, déclaration d'assurance et, pour les jeunes, les fiches de l'École française de vélo). Rien n'est envoyé sur Internet : le PDF est créé sur votre téléphone ou ordinateur. Vos réponses restent enregistrées sur cet appareil : si vous quittez la page (questionnaire de santé, RIB…), vous les retrouvez en revenant.</p>
+    <p>Comptez 10 minutes. Ce formulaire remplace les documents papier du dossier (bulletin d'adhésion, déclaration d'assurance et, pour les jeunes, les fiches de l'École française de vélo). Rien n'est envoyé tant que vous n'appuyez pas sur « Envoyer mon dossier au club », à la fin : le PDF est créé sur votre téléphone ou ordinateur. Vos réponses restent enregistrées sur cet appareil : si vous quittez la page (questionnaire de santé, RIB…), vous les retrouvez en revenant.</p>
   </div>
 
   <form id="f" novalidate>
@@ -388,6 +390,10 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 
   <section id="done" hidden aria-live="polite">
     <h2>Dossier prêt</h2>
+    <div class="sendbox" id="sendBox" hidden>
+      <button type="button" class="btn big" id="sendClub">Envoyer mon dossier au club</button>
+      <p id="sendStatus" aria-live="polite"></p>
+    </div>
     <p id="doneMsg"></p>
     <ol id="nextSteps"></ol>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -405,7 +411,9 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 /* ===== Réglages du club (à mettre à jour chaque saison) ===== */
 const CFG = {
   saison: 2027,
-  clubEmail: "clubcycloyvetot@gmail.com",                       // ex. "inscriptions@ccyvetot.fr" ; vide = remise en main propre
+  clubEmail: "clubcycloyvetot@gmail.com",
+  sendUrl: "https://script.google.com/macros/s/AKfycbw4hEUhzxhFpFspKy9ceoiWNqlJTVKszvsOtKiHDxpPjWJeUroYymIumkvsMpaHsovA/exec",
+  sendKey: "ccy-k7Rq9mXz2027",                       // ex. "inscriptions@ccyvetot.fr" ; vide = remise en main propre
   responsableEncadrement: "Aurélien GALLAIS",
   revue: 35,
   // Cotisation fédérale + assurance (A), cotisation club (B)
@@ -969,12 +977,15 @@ function showDone(state){
   };
   $("doneMsg").textContent = msgs[state];
   const steps = [];
-  steps.push(CFG.clubEmail ? `Envoyez le PDF par e-mail au club : ${CFG.clubEmail}` : "Transmettez le PDF au club (par e-mail ou sur clé USB, selon ce que vous a indiqué un bénévole).");
+  const direct = !!CFG.sendUrl;
+  $("sendBox").hidden = !direct; $("sendClub").disabled = false; $("sendClub").textContent = "Envoyer mon dossier au club";
+  $("sendStatus").textContent = direct ? (lastPdf.fs ? "Le dossier et la fiche sanitaire partent directement dans la boîte du club." : "Le dossier part directement dans la boîte du club.") : "";
+  steps.push(direct ? "Appuyez sur « Envoyer mon dossier au club » ci-dessus." : (CFG.clubEmail ? `Envoyez le PDF par e-mail au club : ${CFG.clubEmail}` : "Transmettez le PDF au club (par e-mail ou sur clé USB, selon ce que vous a indiqué un bénévole)."));
   steps.push(d.paiement === "Virement bancaire" ? `Faites le virement de ${eur(d.calc.total)} sur le compte du club, avec le libellé « ${d.nom} ${d.prenom} ». Le RIB du club se télécharge depuis le formulaire, à l'étape « Règlement de la cotisation ».` : `Remettez le règlement de ${eur(d.calc.total)} (${d.paiement}) à un bénévole.`);
   $("againFs").hidden = !lastPdf.fs;
-  if (isJ) steps.push("Joignez aussi au même e-mail la fiche sanitaire (PDF « Fiche_sanitaire », confidentiel).");
+  if (isJ && !direct) steps.push("Joignez aussi au même e-mail la fiche sanitaire (PDF « Fiche_sanitaire », confidentiel).");
   if (isJ && d.fs && d.fs.needsOrdo && !d.fs.ordo.length) steps.push("Vous n'avez pas ajouté de photo d'ordonnance : remettez l'ordonnance au référent de l'École française de vélo.");
-  if (isJ && !d.qs[1]) steps.push("Joignez un certificat médical de moins de 6 mois.");
+  if (isJ && !d.qs[1]) steps.push(direct ? `Envoyez un certificat médical de moins de 6 mois par e-mail au club : ${CFG.clubEmail}` : "Joignez un certificat médical de moins de 6 mois.");
   $("nextSteps").innerHTML = steps.map(s => `<li>${s.replace(/</g,"&lt;")}</li>`).join("");
   $("done").scrollIntoView({ block:"start" });
 }
@@ -998,6 +1009,29 @@ form.addEventListener("submit", async e => {
 });
 $("again").addEventListener("click", savePdf);
 $("againFs").addEventListener("click", () => { if (lastPdf && lastPdf.fs) dlBlob(lastPdf.fs.blob, lastPdf.fs.name); });
+function blobToB64(blob){ return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); }); }
+$("sendClub").addEventListener("click", async () => {
+  if (!lastPdf || !CFG.sendUrl) return;
+  const btn = $("sendClub"), st = $("sendStatus"), d = lastPdf.data, isJ = d.parcours === "jeune";
+  btn.disabled = true; btn.textContent = "Envoi en cours…"; st.textContent = "Ne fermez pas la page, cela prend quelques secondes.";
+  try {
+    const fichiers = [{ nom: lastPdf.name, contenu: await blobToB64(lastPdf.blob) }];
+    if (lastPdf.fs) fichiers.push({ nom: lastPdf.fs.name, contenu: await blobToB64(lastPdf.fs.blob) });
+    const email = isJ ? d.p1.email : d.email;
+    const payload = { cle: CFG.sendKey, saison: String(CFG.saison), fichiers: fichiers, resume: {
+      nom: d.nom, prenom: d.prenom, parcours: isJ ? "jeune" : "adulte", statut: d.statut, categorie: d.calc.g.label,
+      formule: FORMULES[d.calc.f], total: eur(d.calc.total), paiement: d.paiement, email: email, telephone: isJ ? d.p1.tel : d.tel } };
+    const r = await fetch(CFG.sendUrl, { method: "POST", body: JSON.stringify(payload) });
+    const res = await r.json();
+    if (!res.ok) throw new Error(res.erreur || "refus");
+    btn.textContent = "Dossier envoyé ✓";
+    st.textContent = "Le club a bien reçu votre dossier" + (email ? ". Un e-mail de confirmation vient d'être envoyé à " + email + "." : ".");
+  } catch (err) {
+    btn.disabled = false; btn.textContent = "Réessayer l'envoi";
+    st.textContent = "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez. Si cela ne marche toujours pas, envoyez les PDF par e-mail à " + CFG.clubEmail + ".";
+  }
+});
+
 /* ===== Fiche sanitaire : photos d'ordonnance ===== */
 let ordoImgs = [];
 function updateOrdoInfo(){
